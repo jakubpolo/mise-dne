@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mise Dne">
+<meta name="theme-color" content="#0f172a">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Mise Dne</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    min-height: 100vh; min-height: 100dvh;
+    background: #0f172a;
+    font-family: -apple-system, 'Helvetica Neue', sans-serif;
+    color: #e2e8f0;
+    padding: 16px;
+    padding-top: max(16px, env(safe-area-inset-top));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .header { text-align: center; margin-bottom: 20px; }
+  .header h1 { font-size: 24px; font-weight: 900; color: #f59e0b; }
+  .header p { color: #94a3b8; font-size: 13px; margin-top: 4px; }
+  .progress-box { background: #1e293b; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; border: 1px solid #334155; }
+  .progress-top { display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 6px; }
+  .progress-top a { color: #60a5fa; text-decoration: none; }
+  .progress-bar-bg { background: #0f172a; border-radius: 8px; height: 8px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #ef4444); border-radius: 8px; transition: width 0.3s; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 700; border: 1px solid #334155; background: #1e293b; color: #94a3b8; }
+  .tab.on { border: 2px solid #f59e0b; background: rgba(245,158,11,0.13); color: #f59e0b; }
+  .week-title { font-size: 17px; font-weight: 900; margin-bottom: 12px; color: #f59e0b; }
+  .card { background: #1e293b; border-radius: 14px; border: 1px solid #334155; margin-bottom: 10px; overflow: hidden; }
+  .card.done { background: #0f2a1a; border-color: rgba(22,163,74,0.27); }
+  .card-hd { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; }
+  .card-icon { font-size: 26px; }
+  .card-mid { flex: 1; }
+  .card-day { font-weight: 700; font-size: 14px; }
+  .card-badge { font-size: 10px; padding: 2px 8px; border-radius: 6px; font-weight: 700; display: inline-block; margin-left: 6px; }
+  .card-name { font-size: 13px; color: #94a3b8; margin-top: 2px; }
+  .card-body { padding: 0 16px 16px; border-top: 1px solid #334155; }
+  .card-desc { font-size: 14px; line-height: 1.6; margin: 12px 0; color: #cbd5e1; }
+  .refl { background: #0f172a; border-radius: 10px; padding: 12px; margin-bottom: 12px; border-left: 3px solid #60a5fa; }
+  .refl-label { font-size: 11px; color: #94a3b8; margin-bottom: 4px; font-weight: 700; }
+  .refl-q { font-size: 13px; }
+  .notes { width: 100%; min-height: 56px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; color: #e2e8f0; padding: 10px; font-size: 13px; resize: vertical; outline: none; font-family: inherit; }
+  .btn-done { width: 100%; margin-top: 10px; padding: 12px 0; border-radius: 10px; border: none; font-weight: 700; font-size: 14px; background: linear-gradient(90deg, #f59e0b, #ef4444); color: #fff; cursor: pointer; }
+  .btn-done.undo { background: #334155; color: #94a3b8; }
+  .stats-box { background: #1e293b; border-radius: 16px; padding: 20px; border: 1px solid #334155; display: none; }
+  .stats-title { font-size: 17px; font-weight: 900; margin-bottom: 14px; color: #f59e0b; }
+  .s-row { margin-bottom: 10px; }
+  .s-top { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 3px; }
+  .s-bar { background: #0f172a; border-radius: 6px; height: 6px; overflow: hidden; }
+  .s-fill { height: 100%; border-radius: 6px; transition: width 0.3s; }
+  .footer { text-align: center; color: #475569; font-size: 11px; margin-top: 24px; padding-bottom: 16px; }
+  .reset { display: block; margin: 16px auto 0; padding: 8px 20px; border-radius: 8px; border: 1px solid #475569; background: transparent; color: #94a3b8; font-size: 12px; cursor: pointer; }
+  .install-hint { display: none; background: #1e293b; border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; border: 1px solid #334155; font-size: 13px; color: #94a3b8; text-align: center; }
+  .install-hint strong { color: #f59e0b; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="font-size:36px;margin-bottom:4px">&#x1F6E1;&#xFE0F;</div>
+  <h1>Mise Dne</h1>
+  <p>Každý den nová výzva. Každý den silnější.</p>
+</div>
+
+<div class="install-hint" id="installHint">
+  <strong>Tip:</strong> Klikni na <em>Sdílet</em> &#x2192; <em>Přidat na plochu</em> pro plnohodnotnou appku.
+</div>
+
+<div class="progress-box">
+  <div class="progress-top">
+    <span id="pLabel">Splněno 0 / 28</span>
+    <a href="javascript:void(0)" id="toggleBtn">Statistiky</a>
+  </div>
+  <div class="progress-bar-bg"><div class="progress-bar-fill" id="pFill" style="width:0%"></div></div>
+</div>
+
+<div id="mainView">
+  <div class="tabs" id="tabs"></div>
+  <div class="week-title" id="wTitle"></div>
+  <div id="cards"></div>
+</div>
+<div class="stats-box" id="statsView"></div>
+
+<div class="footer">
+  Mise Dne &middot; pro budoucí pokořitele Chucka Norrise
+  <button class="reset" id="resetBtn">Resetovat vše</button>
+</div>
+
+<script>
+(function() {
+
+  // Register service worker
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js").catch(function() {});
+  }
+
+  // Show install hint if in Safari but not yet installed as PWA
+  var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var isStandalone = window.navigator.standalone === true;
+  if (isIos && !isStandalone) {
+    document.getElementById("installHint").style.display = "block";
+  }
+
+  var AREAS = {
+    "vydrzz":        { color: "#e07c3e", label: "Výdrž" },
+    "iniciativa":    { color: "#3ea7e0", label: "Iniciativa" },
+    "odvaha":        { color: "#e04a4a", label: "Odvaha" },
+    "odolnost":      { color: "#8b5cf6", label: "Odolnost" },
+    "samostatnost":  { color: "#10b981", label: "Samostatnost" },
+    "socialni":      { color: "#f59e0b", label: "Společenskost" },
+    "sebeuvedo":     { color: "#6366f1", label: "Sebeuvědomění" },
+    "kompetence":    { color: "#ec4899", label: "Kompetence" }
+  };
+
+  var AREA_KEYS = ["vydrzz","iniciativa","odvaha","odolnost","samostatnost","socialni","sebeuvedo","kompetence"];
+
+  var WEEKS = [
+    { title: "Týden 1 \u2014 První kroky hrdiny", missions: [
+      {day:1, title:"Stavba na čas", icon:"\uD83E\uDDF1", desc:"Postav z Lega cokoliv \u2014 máš 5 minut. Nejde o to stihnout, jde o to zkusit to!", area:"vydrzz", refl:"Jak ti to bylo pod tlakem? Co jsi cítil?"},
+      {day:2, title:"Tajný pomocník", icon:"\uD83E\uDD77", desc:"Udělej doma jednu věc pro někoho, aniž by o tom věděl. Třeba nachystej lžíce ke stolu.", area:"iniciativa", refl:"Všiml si toho někdo? Jak ses cítil?"},
+      {day:3, title:"Pozdrav cizímu", icon:"\uD83D\uDC4B", desc:"Na procházce pozdrav jednoho dospělého \u2014 stačí 'dobrý den'. Táta jde vedle tebe.", area:"odvaha", refl:"Bylo to těžké? Jak ten člověk reagoval?"},
+      {day:4, title:"Věž, co spadne", icon:"\uD83C\uDFD7\uFE0F", desc:"Stavěj co nejvyšší věž z kostek. Když spadne, postav ji znovu \u2014 aspoň 3x!", area:"odolnost", refl:"Co jsi cítil, když spadla? A když jsi ji znovu postavil?"},
+      {day:5, title:"Oblékací sprint", icon:"\uD83D\uDC55", desc:"Změř si, za jak dlouho se oblékneš. Zítra zkus překonat svůj čas!", area:"samostatnost", refl:"Kolik ti to trvalo? Myslíš, že to jde rychleji?"},
+      {day:6, title:"Požádej sám", icon:"\uD83D\uDDE3\uFE0F", desc:"V obchodě nebo pekárně si sám řekni o jednu věc. Táta stojí za tebou.", area:"odvaha", refl:"Jak ti to bylo? Rozuměla ti paní/pán?"},
+      {day:7, title:"Reflexe týdne", icon:"\u2B50", desc:"Projděte spolu celý týden. Co bylo nejtěžší? Na co jsi pyšný?", area:"sebeuvedo", refl:"Která mise byla nejlepší? Která nejtěžší?"}
+    ]},
+    { title: "Týden 2 \u2014 Roste odvaha", missions: [
+      {day:1, title:"Nový recept", icon:"\uD83C\uDF73", desc:"Pomoz tátovi udělat jednoduchou svačinu \u2014 ty rozhoduješ, co na chleba.", area:"iniciativa", refl:"Chutnalo ti, co jsi vytvořil?"},
+      {day:2, title:"Strašidelný příběh", icon:"\uD83D\uDC7B", desc:"Vymysli si příběh o něčem, čeho se bojíš \u2014 ale v příběhu to porazíš.", area:"odvaha", refl:"Jak jsi to porazil v příběhu?"},
+      {day:3, title:"Dopis kamarádovi", icon:"\u2709\uFE0F", desc:"Nakresli nebo napiš krátký vzkaz pro kamaráda ze školky.", area:"socialni", refl:"Co si myslíš, že řekne, až to uvidí?"},
+      {day:4, title:"Balancování", icon:"\uD83E\uDD38", desc:"Najdi obrubník, kládu nebo čáru \u2014 projdi ji bez spadnutí. Spadneš? Znovu!", area:"vydrzz", refl:"Kolikrát jsi to zkusil? Šlo to líp?"},
+      {day:5, title:"Uklízecí ninja", icon:"\uD83E\uDDF9", desc:"Ukliď svůj pokoj za 10 minut. Jsi ninja \u2014 rychle a tiše!", area:"samostatnost", refl:"Zvládl jsi to za 10 minut?"},
+      {day:6, title:"Oslovení na hřišti", icon:"\uD83D\uDEDD", desc:"Na hřišti se zeptej neznámého dítěte, jestli si chce hrát.", area:"odvaha", refl:"Řeklo ano nebo ne? Jak ti to bylo?"},
+      {day:7, title:"Reflexe týdne", icon:"\u2B50", desc:"Co se tento týden povedlo? Na co jsi pyšný?", area:"sebeuvedo", refl:"Jsi silnější než minulý týden?"}
+    ]},
+    { title: "Týden 3 \u2014 Hrdina v akci", missions: [
+      {day:1, title:"Studená výzva", icon:"\uD83D\uDEBF", desc:"Na konci sprchování si na 5 sekund pusť studenější vodu. Počítej nahlas!", area:"odolnost", refl:"Bylo to tak hrozné, jak jsi čekal?"},
+      {day:2, title:"Nákupní list", icon:"\uD83D\uDED2", desc:"Zapamatuj si 3 věci z nákupního seznamu a v obchodě je najdi sám.", area:"samostatnost", refl:"Zapamatoval sis všechny tři?"},
+      {day:3, title:"Telefonát", icon:"\uD83D\uDCDE", desc:"Zavolej babičce nebo dědovi a řekni jim, co jsi dnes dělal.", area:"socialni", refl:"O čem jste mluvili? Bylo to příjemné?"},
+      {day:4, title:"Překážková dráha", icon:"\uD83C\uDFC3", desc:"Postav si doma nebo venku překážkovou dráhu z polštářů, židlí, krabic. Projdi ji 3x.", area:"vydrzz", refl:"Šlo to pokaždé rychleji?"},
+      {day:5, title:"Nová věc", icon:"\uD83C\uDD95", desc:"Zkus jednu věc, kterou jsi nikdy nedělal \u2014 může to být cokoliv malého.", area:"odvaha", refl:"Co jsi zkusil? Zkusil bys to znovu?"},
+      {day:6, title:"Učitel", icon:"\uD83C\uDF93", desc:"Nauč mámu nebo tátu jednu věc, kterou umíš \u2014 kreslit, stavět, cokoliv.", area:"kompetence", refl:"Jaké to bylo být učitelem?"},
+      {day:7, title:"Reflexe týdne", icon:"\u2B50", desc:"3 týdny za tebou! Co se změnilo od začátku?", area:"sebeuvedo", refl:"Cítíš se odvážnější?"}
+    ]},
+    { title: "Týden 4 \u2014 Nezdolný", missions: [
+      {day:1, title:"Snídaně pro rodinu", icon:"\uD83E\uDD63", desc:"Připrav jednoduchou snídani \u2014 cereálie, pečivo, ovoce. Ty rozhoduješ co!", area:"iniciativa", refl:"Chutnalo to ostatním?"},
+      {day:2, title:"Ztracený poklad", icon:"\uD83D\uDDFA\uFE0F", desc:"Táta schová věc v bytě/zahradě. Najdi ji podle 3 nápověd. Nesmíš se vzdát!", area:"vydrzz", refl:"Chtěl jsi to vzdát? Co tě pohánělo dál?"},
+      {day:3, title:"Představení", icon:"\uD83C\uDFAD", desc:"Připrav si krátké vystoupení \u2014 vtip, písnička, kouzlo \u2014 a předveď to rodině.", area:"odvaha", refl:"Jaké to bylo mít publikum?"},
+      {day:4, title:"Oprav to sám", icon:"\uD83D\uDD27", desc:"Najdi doma jednu věc, která potřebuje opravu. Zkus ji opravit (s tátou).", area:"kompetence", refl:"Povedlo se to? Co jsi se naučil?"},
+      {day:5, title:"Čekací hra", icon:"\u23F3", desc:"Vydrž 5 minut v klidu, bez mluvení, bez hraní. Jen sedíš nebo ležíš.", area:"odolnost", refl:"Bylo to těžké? Co jsi pozoroval?"},
+      {day:6, title:"Pochval někoho", icon:"\uD83D\uDCAC", desc:"Řekni někomu mimo rodinu upřímnou pochvalu.", area:"socialni", refl:"Jak reagoval? Jak ses cítil ty?"},
+      {day:7, title:"Velká reflexe", icon:"\uD83C\uDFC6", desc:"Celý měsíc za tebou! Které 3 mise byly nejlepší? Jsi hrdina!", area:"sebeuvedo", refl:"Jaký jsi teď oproti začátku?"}
+    ]}
+  ];
+
+  var TOTAL = 28;
+  var completed = {};
+  var reflections = {};
+  var curWeek = 0;
+  var openCard = null;
+  var statsMode = false;
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem("mise-dne-v2");
+      if (raw) {
+        var d = JSON.parse(raw);
+        completed = d.c || {};
+        reflections = d.r || {};
+        curWeek = d.w || 0;
+      }
+    } catch(e) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem("mise-dne-v2", JSON.stringify({c:completed, r:reflections, w:curWeek}));
+    } catch(e) {}
+  }
+
+  function countDone() {
+    var n = 0;
+    for (var k in completed) { if (completed[k]) n++; }
+    return n;
+  }
+
+  function render() {
+    var done = countDone();
+    document.getElementById("pLabel").textContent = "Splněno " + done + " / " + TOTAL;
+    document.getElementById("pFill").style.width = Math.round(done / TOTAL * 100) + "%";
+    document.getElementById("toggleBtn").textContent = statsMode ? "Mise" : "Statistiky";
+
+    if (statsMode) {
+      document.getElementById("mainView").style.display = "none";
+      renderStats();
+      document.getElementById("statsView").style.display = "block";
+    } else {
+      document.getElementById("statsView").style.display = "none";
+      document.getElementById("mainView").style.display = "block";
+      renderTabs();
+      renderCards();
+    }
+  }
+
+  function renderTabs() {
+    var box = document.getElementById("tabs");
+    box.innerHTML = "";
+    for (var i = 0; i < WEEKS.length; i++) {
+      var wk = WEEKS[i];
+      var wc = 0;
+      for (var j = 0; j < wk.missions.length; j++) {
+        if (completed[i + "-" + j]) wc++;
+      }
+      var b = document.createElement("button");
+      b.className = "tab" + (i === curWeek ? " on" : "");
+      b.textContent = "T" + (i + 1) + " (" + wc + "/7)";
+      b.setAttribute("data-week", i);
+      b.addEventListener("click", function() {
+        curWeek = parseInt(this.getAttribute("data-week"));
+        openCard = null;
+        saveState();
+        render();
+      });
+      box.appendChild(b);
+    }
+    document.getElementById("wTitle").textContent = WEEKS[curWeek].title;
+  }
+
+  function renderCards() {
+    var box = document.getElementById("cards");
+    box.innerHTML = "";
+    var week = WEEKS[curWeek];
+
+    for (var di = 0; di < week.missions.length; di++) {
+      var mi = week.missions[di];
+      var key = curWeek + "-" + di;
+      var isDone = !!completed[key];
+      var isOpen = (openCard === key);
+      var areaInfo = AREAS[mi.area] || {color:"#60a5fa", label:mi.area};
+
+      var card = document.createElement("div");
+      card.className = "card" + (isDone ? " done" : "");
+
+      var hd = document.createElement("div");
+      hd.className = "card-hd";
+      hd.setAttribute("data-key", key);
+      hd.innerHTML =
+        '<span class="card-icon">' + mi.icon + '</span>' +
+        '<div class="card-mid">' +
+          '<div class="card-day">Den ' + mi.day +
+            ' <span class="card-badge" style="background:' + areaInfo.color + '22;color:' + areaInfo.color + '">' + areaInfo.label + '</span>' +
+          '</div>' +
+          '<div class="card-name">' + mi.title + '</div>' +
+        '</div>' +
+        (isDone ? '<span style="font-size:20px">&#x2705;</span>' : '');
+      hd.addEventListener("click", function() {
+        var k = this.getAttribute("data-key");
+        openCard = (openCard === k) ? null : k;
+        render();
+      });
+      card.appendChild(hd);
+
+      if (isOpen) {
+        var bd = document.createElement("div");
+        bd.className = "card-body";
+        bd.style.display = "block";
+
+        var descP = document.createElement("p");
+        descP.className = "card-desc";
+        descP.textContent = mi.desc;
+        bd.appendChild(descP);
+
+        var reflDiv = document.createElement("div");
+        reflDiv.className = "refl";
+        reflDiv.style.borderLeftColor = areaInfo.color;
+        reflDiv.innerHTML = '<div class="refl-label">\uD83D\uDCAC Otázka na reflexi:</div><div class="refl-q">' + mi.refl + '</div>';
+        bd.appendChild(reflDiv);
+
+        var ta = document.createElement("textarea");
+        ta.className = "notes";
+        ta.placeholder = "Poznámky z mise...";
+        ta.value = reflections[key] || "";
+        ta.setAttribute("data-key", key);
+        ta.addEventListener("input", function() {
+          reflections[this.getAttribute("data-key")] = this.value;
+          saveState();
+        });
+        bd.appendChild(ta);
+
+        var btn = document.createElement("button");
+        btn.className = "btn-done" + (isDone ? " undo" : "");
+        btn.textContent = isDone ? "Označit jako nesplněné" : "Splněno!";
+        btn.setAttribute("data-key", key);
+        btn.setAttribute("data-done", isDone ? "1" : "0");
+        btn.addEventListener("click", function(e) {
+          e.stopPropagation();
+          var k = this.getAttribute("data-key");
+          var wasDone = this.getAttribute("data-done") === "1";
+          completed[k] = !wasDone;
+          saveState();
+          render();
+        });
+        bd.appendChild(btn);
+        card.appendChild(bd);
+      }
+
+      box.appendChild(card);
+    }
+  }
+
+  function renderStats() {
+    var box = document.getElementById("statsView");
+    var counts = {};
+    for (var k in completed) {
+      if (!completed[k]) continue;
+      var parts = k.split("-");
+      var wi = parseInt(parts[0]);
+      var di = parseInt(parts[1]);
+      if (WEEKS[wi] && WEEKS[wi].missions[di]) {
+        var a = WEEKS[wi].missions[di].area;
+        counts[a] = (counts[a] || 0) + 1;
+      }
+    }
+    var html = '<div class="stats-title">Trénované oblasti</div>';
+    for (var i = 0; i < AREA_KEYS.length; i++) {
+      var ak = AREA_KEYS[i];
+      var info = AREAS[ak];
+      var c = counts[ak] || 0;
+      html +=
+        '<div class="s-row">' +
+          '<div class="s-top"><span>' + info.label + '</span><span style="color:' + info.color + '">' + c + 'x</span></div>' +
+          '<div class="s-bar"><div class="s-fill" style="width:' + Math.round(c / 5 * 100) + '%;background:' + info.color + '"></div></div>' +
+        '</div>';
+    }
+    box.innerHTML = html;
+  }
+
+  document.getElementById("toggleBtn").addEventListener("click", function(e) {
+    e.preventDefault();
+    statsMode = !statsMode;
+    render();
+  });
+
+  document.getElementById("resetBtn").addEventListener("click", function() {
+    if (confirm("Opravdu chceš smazat všechny splněné mise a poznámky?")) {
+      completed = {};
+      reflections = {};
+      curWeek = 0;
+      openCard = null;
+      saveState();
+      render();
+    }
+  });
+
+  loadState();
+  render();
+
+})();
+</script>
+</body>
+</html>
